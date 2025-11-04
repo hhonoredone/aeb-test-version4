@@ -1,0 +1,107 @@
+<div class="character-list">
+  <div class="filters-section">
+    <div class="search-box">
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+        placeholder="Поиск персонажей..."
+        class="search-input"
+      />
+    </div>
+
+    <div class="filter-controls">
+      <select
+        [(ngModel)]="genderFilter"
+        (change)="onFilterChange()"
+        class="filter-select"
+      >
+        <option *ngFor="let gender of genderOptions" [value]="gender">
+          {{ gender || "Все гендеры" }}
+        </option>
+      </select>
+
+      <select
+        [(ngModel)]="statusFilter"
+        (change)="onFilterChange()"
+        class="filter-select"
+      >
+        <option *ngFor="let status of statusOptions" [value]="status">
+          {{ status || "Все статусы" }}
+        </option>
+      </select>
+
+      <select
+        [(ngModel)]="sortOption"
+        (change)="onSortChange()"
+        class="filter-select"
+      >
+        <option *ngFor="let sort of sortOptions" [value]="sort">
+          {{ sort.replace("_", " ") }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <div *ngIf="loading()" class="loading">Loading characters...</div>
+
+  <div *ngIf="error()" class="error">
+    {{ error() }}
+    <button (click)="loadCharacters()" class="retry-btn">Retry</button>
+  </div>
+
+  <div *ngIf="!loading() && !error()" class="characters-grid">
+    <div
+      *ngFor="let character of filteredCharacters()"
+      class="character-card"
+      (click)="onCharacterClick(character)"
+    >
+      <img
+        [src]="character.image"
+        [alt]="character.name"
+        class="character-image"
+      />
+      <div class="character-info">
+        <h3 class="character-name">{{ character.name }}</h3>
+        <div class="character-details">
+          <span class="character-gender">
+            Пол:
+            <lucide-angular
+              [name]="getGenderIconName(character.gender)"
+              class="my-icon"
+            />
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="totalPages() > 1 && !loading()" class="pagination">
+    <button
+      [disabled]="currentPage() === 1"
+      (click)="onPageChange(currentPage() - 1)"
+      class="pagination-btn"
+    >
+      Prev
+    </button>
+
+    <span class="page-info">
+      Страниа {{ currentPage() }} из {{ totalPages() }}
+    </span>
+
+    <button
+      [disabled]="currentPage() === totalPages()"
+      (click)="onPageChange(currentPage() + 1)"
+      class="pagination-btn"
+    >
+      Next
+    </button>
+  </div>
+
+  <div
+    *ngIf="!loading() && !error() && filteredCharacters().length === 0"
+    class="no-results"
+  >
+    Персонаж не найден
+  </div>
+</div>
